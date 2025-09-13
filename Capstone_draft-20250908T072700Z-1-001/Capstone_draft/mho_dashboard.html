@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MHO — Health</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body {font-family: Arial, sans-serif;margin:0;padding:0;background:#f8f9fa;}
+    header.navbar {display:flex;justify-content:space-between;align-items:center;padding:1rem;background:#007bff;color:white;}
+    header.navbar a {color:white;text-decoration:none;}
+    main.container {padding:1rem;}
+    footer.footer {text-align:center;padding:1rem;background:#f1f1f1;margin-top:1rem;}
+    .tabs {display:flex;margin-bottom:1rem;gap:5px;}
+    .tabs button {flex:1;padding:10px;background:#0056b3;color:white;border:none;cursor:pointer;border-radius:5px;}
+    .tabs button.active {background:#004494;}
+    .tab-content {display:none;}
+    .tab-content.active {display:block;}
+    .profile-card { display:flex;align-items:center;gap:1rem;border:1px solid #ddd;padding:1rem;border-radius:8px;margin-bottom:1rem;background:#fafafa; }
+    .profile-card img { width:60px;height:60px;border-radius:50%;background:#ccc; }
+    .account-form, .inventory-form { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;padding:15px;border:1px solid #eee;border-radius:8px;background-color:#f9f9f9; }
+    .account-form label, .inventory-form label { grid-column:span 2;font-weight:bold;margin-top:5px; }
+    .account-form input, .account-form select, .inventory-form input { grid-column:span 2;padding:8px;border:1px solid #ccc;border-radius:4px; }
+    .account-form button, .inventory-form button { grid-column:span 2;padding:10px;background:#007bff;color:white;border:none;border-radius:5px;cursor:pointer; }
+    .account-form button:hover, .inventory-form button:hover { background:#0056b3; }
+    table { width:100%; border-collapse:collapse; margin-top:1rem;}
+    th, td { padding:0.75rem; border:1px solid #ddd; text-align:left;}
+    th { background:#007bff;color:white; }
+    .action-btn { margin-right:5px;padding:5px 10px;border:none;border-radius:4px;cursor:pointer; }
+    .edit-btn { background:#ffc107;color:#000; }
+    .delete-btn { background:#dc3545;color:#fff; }
+    .search-bar { margin-bottom:1rem;padding:0.5rem;width:100%;border:1px solid #ddd;border-radius:6px; }
+    .notification { padding:10px;margin-bottom:15px;border-radius:5px;background:#e9f7ef;color:#155724;display:block; }
+    .notif-item { margin-top:5px;padding:8px;border-radius:4px; }
+    .notif-item.available { background:#d4edda; color:#155724; border:1px solid #c3e6cb; }
+
+    /* Dropdown styles */
+    .dropdown { position:relative; display:inline-block; }
+    .dropdown-content { display:none; position:absolute; background:#fff; min-width:160px; border:1px solid #ccc; box-shadow:0px 8px 16px rgba(0,0,0,0.2); z-index:1; }
+    .dropdown-content button { width:100%; padding:10px; border:none; text-align:left; background:#fff; cursor:pointer; }
+    .dropdown-content button:hover { background:#f1f1f1; }
+    .dropdown:hover .dropdown-content { display:block; }
+    .dropdown-btn { padding:10px;background:#007bff;color:white;border:none;border-radius:5px;cursor:pointer; }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <a class="brand" href="mho_dashboard.html"><img src="assets/logo.png" alt="Logo" style="height:40px;"> MHO</a>
+    <nav><a href="login.html" class="btn danger">Logout</a></nav>
+  </header>
+
+  <main class="container">
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="reports">Reports</button>
+      <button class="tab-btn" data-tab="accounts">Accounts</button>
+      <button class="tab-btn" data-tab="inventory">Inventory</button>
+      <button class="tab-btn" data-tab="schedule">Schedule</button>
+    </nav>
+
+    <!-- Reports -->
+    <section id="reports" class="tab-content active">
+      <h2>Reports</h2>
+      <label for="barangaySelect">Barangay:</label>
+      <select id="barangaySelect"><option value="all">All</option></select>
+      <label for="yearSelect" style="margin-left:1rem;">Year:</label>
+      <select id="yearSelect"><option value="all">All</option></select>
+
+      <div style="display:flex;gap:1rem;margin-top:1rem;">
+        <div style="flex:1;"><h3>Vaccine Completion</h3><canvas id="pieChart" width="720" height="340"></canvas></div>
+        <div style="flex:1;"><h3>Vaccines Given</h3><canvas id="barChart" width="720" height="340"></canvas></div>
+      </div>
+
+      <h3 style="margin-top:1rem;">Children Records</h3>
+      <div style="overflow-x:auto;">
+        <table id="mhoTable">
+          <thead>
+            <tr>
+              <th>Name</th><th>Age</th><th>DOB</th><th>Mother</th>
+              <th>BCG</th><th>HEPA B</th><th>PENTA 1</th><th>PENTA 2</th><th>PENTA 3</th>
+              <th>OPV1</th><th>OPV2</th><th>OPV3</th><th>IPV1</th><th>IPV2</th>
+              <th>PCV1</th><th>PCV2</th><th>PCV3</th><th>MCV1</th><th>MCV2</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p id="mhoEmpty" style="display:none;">No records yet.</p>
+      </div>
+
+      <!-- Dropdown for download -->
+      <div class="dropdown" style="margin-top:10px;">
+        <button class="dropdown-btn">Download Data ▼</button>
+        <div class="dropdown-content">
+          <button onclick="downloadData('csv')">Download as CSV</button>
+          <button onclick="downloadData('excel')">Download as Excel</button>
+          <button onclick="downloadData('pdf')">Download as PDF</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Accounts -->
+    <section id="accounts" class="tab-content">
+      <h2>Accounts Management</h2>
+      <div class="profile-card">
+        <img src="assets/mho.png" alt="MHO">
+        <div><strong>Municipal Health Office</strong><br>Email: mho@gmail.com<br>Password: password</div>
+      </div>
+      <h3>Create New BNS/BHW Account</h3>
+      <div class="account-form">
+        <label>Name:</label><input type="text" id="accountName">
+        <label>Email:</label><input type="email" id="accountEmail">
+        <label>Role:</label><select id="accountRole"><option value="BNS">BNS</option><option value="BHW">BHW</option></select>
+        <label>Barangay:</label><select id="accountBarangay"></select>
+        <label>Sector:</label><select id="accountSector"><option value="">N/A</option><option>Sector A</option><option>Sector B</option></select>
+        <label>Password:</label><input type="text" id="accountPassword" value="password" readonly>
+        <button onclick="addAccount()">Add Account</button>
+      </div>
+      <h3>Existing Accounts</h3>
+      <input type="text" id="searchAccount" class="search-bar" placeholder="Search...">
+      <table id="accountsTable"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Barangay</th><th>Sector</th><th>Actions</th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <!-- Inventory -->
+    <section id="inventory" class="tab-content">
+      <h2>Vaccine Inventory</h2>
+      <table id="inventoryTable">
+        <thead><tr><th>Vaccine</th><th>Quantity</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- Schedule -->
+    <section id="schedule" class="tab-content">
+      <h2>Distribution Schedule</h2>
+      <label><strong>Filter by Month:</strong></label>
+      <input type="month" id="filterMonth" onchange="renderSchedule()">
+      <div id="scheduleList" class="notification" style="margin-top:10px;"></div>
+    </section>
+  </main>
+
+  <footer class="footer"><small>&copy; <span id="y"></span> HealthPro</small></footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    document.getElementById('y').textContent=new Date().getFullYear();
+
+    // Barangays
+    const BARANGAYS=["Abiacao","Bagong Tubig","Balagtasin","Balite","Banoyo","Boboy","Bonliw","Calumpang East","Calumpang West","Dulangan","Durungao","Locloc","Luya","Mahabang Parang","Manggahan","Muzon","San Antonio","San Isidro","San Jose","San Martin","Santa Monica","Taliba","Talon","Tejero","Tungal","Poblacion"];
+    const barangaySelect=document.getElementById('accountBarangay');
+    const reportSelect=document.getElementById('barangaySelect');
+    BARANGAYS.forEach(b=>{let o=document.createElement('option');o.value=b;o.textContent=b;barangaySelect.appendChild(o.cloneNode(true));reportSelect.appendChild(o.cloneNode(true));});
+
+    const yearSelect=document.getElementById('yearSelect');
+    const currentYear=new Date().getFullYear();
+    for(let y=2019;y<=currentYear;y++){let o=document.createElement('option');o.value=y;o.textContent=y;yearSelect.appendChild(o);}
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn=>{
+      btn.onclick=()=>{document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(tab=>tab.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.tab).classList.add('active');if(btn.dataset.tab==='accounts')renderAccountsTable();if(btn.dataset.tab==='inventory')renderInventory();if(btn.dataset.tab==='schedule')renderSchedule();}
+    });
+
+    // Accounts
+    let bhwBnsProfiles=JSON.parse(localStorage.getItem("bhwBnsProfiles")||"[]"); 
+    function saveProfiles(){localStorage.setItem("bhwBnsProfiles",JSON.stringify(bhwBnsProfiles));}
+    function addAccount(){let n=document.getElementById('accountName').value;let e=document.getElementById('accountEmail').value.toLowerCase();let r=document.getElementById('accountRole').value;let b=document.getElementById('accountBarangay').value;let s=document.getElementById('accountSector').value;if(!n||!e||!b)return;bhwBnsProfiles.push({name:n,email:e,role:r,barangay:b,sector:s});saveProfiles();renderAccountsTable();}
+    function renderAccountsTable(){const tbody=document.querySelector('#accountsTable tbody');tbody.innerHTML="";bhwBnsProfiles.forEach((p,i)=>{tbody.innerHTML+=`<tr><td>${p.name}</td><td>${p.email}</td><td>${p.role}</td><td>${p.barangay}</td><td>${p.sector||'N/A'}</td><td><button class='edit-btn' onclick='editAccount(${i})'>Edit</button><button class='delete-btn' onclick='deleteAccount(${i})'>Del</button></td></tr>`});}
+    function editAccount(i){let p=bhwBnsProfiles[i];let n=prompt("New name",p.name);if(n)p.name=n;saveProfiles();renderAccountsTable();}
+    function deleteAccount(i){bhwBnsProfiles.splice(i,1);saveProfiles();renderAccountsTable();}
+    document.getElementById('searchAccount').oninput=e=>{renderAccountsTable();}
+
+    // Inventory - fixed order and no delete button
+    let vaccineInventory=JSON.parse(localStorage.getItem("vaccineInventory")||"[]");
+
+    const defaultVaccines=["BCG","HEPA B","PENTA 1","PENTA 2","PENTA 3","OPV1","OPV2","OPV3","IPV1","IPV2","PCV1","PCV2","PCV3","MCV1","MCV2"];
+
+    // Always enforce default order
+    vaccineInventory = defaultVaccines.map(v=>{
+      let found=vaccineInventory.find(x=>x.name===v);
+      return found?found:{name:v,quantity:0,expiry:""};
+    });
+
+    function saveInventory(){localStorage.setItem("vaccineInventory",JSON.stringify(vaccineInventory));}
+    function renderInventory(){
+      const tbody=document.querySelector('#inventoryTable tbody');
+      tbody.innerHTML="";
+      vaccineInventory.forEach((v,i)=>{
+        tbody.innerHTML+=`<tr>
+          <td>${v.name}</td>
+          <td>${v.quantity||''}</td>
+          <td>${v.expiry||''}</td>
+          <td>${v.quantity>0?"OK":"Empty"}</td>
+          <td><button class='edit-btn' onclick='editVaccine(${i})'>Edit</button></td>
+        </tr>`;
+      });
+    }
+    function editVaccine(i){
+      let v=vaccineInventory[i];
+      let q=prompt("Quantity",v.quantity);
+      if(q!==null)v.quantity=parseInt(q)||0;
+      let exp=prompt("Expiry",v.expiry);
+      if(exp!==null)v.expiry=exp;
+      saveInventory();
+      renderInventory();
+    }
+
+    // Schedule stub
+    function renderSchedule(){document.getElementById('scheduleList').innerHTML="Coming soon...";}
+
+    // Download function with PDF table
+    function downloadData(type){
+      let rows=[["Name","Age","DOB","Mother","BCG","HEPA B","PENTA1","PENTA2","PENTA3","OPV1","OPV2","OPV3","IPV1","IPV2","PCV1","PCV2","PCV3","MCV1","MCV2"]];
+      document.querySelectorAll("#mhoTable tbody tr").forEach(tr=>{
+        let row=[];
+        tr.querySelectorAll("td").forEach(td=>row.push(td.innerText));
+        rows.push(row);
+      });
+      
+      if(type==="csv"){
+        let csv=rows.map(r=>r.join(",")).join("\n");
+        let blob=new Blob([csv],{type:"text/csv"});
+        let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="report.csv";a.click();
+      }
+      if(type==="excel"){
+        let ws=XLSX.utils.aoa_to_sheet(rows);
+        let wb=XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb,ws,"Report");
+        XLSX.writeFile(wb,"report.xlsx");
+      }
+      if(type==="pdf"){
+        const {jsPDF}=window.jspdf;
+        let doc=new jsPDF({orientation:"landscape"});
+        let pageWidth = doc.internal.pageSize.getWidth();
+
+        // Header info
+        let barangay=document.getElementById("barangaySelect").value;
+        let year=document.getElementById("yearSelect").value;
+        doc.setFontSize(12);
+        doc.text(`BARANGAY: ${barangay==="all"?"All":barangay}`,40,30);
+    
+
+        // Title centered
+        doc.setFontSize(14);
+        doc.setFont("helvetica","bold");
+        doc.text(`MASTERLIST OF CHILDREN ${year!=="all"?year:""}`,pageWidth/2,55,{align:"center"});
+        // Extract headers & body
+        let headers=[rows[0]];
+        let body=rows.slice(1);
+
+        doc.autoTable({
+          startY:60,
+          head:headers,
+          body:body,
+          styles:{fontSize:8,cellPadding:3,lineColor:[0,0,0],lineWidth:0.2},
+          headStyles:{fillColor:false,textColor:0,halign:'center'},
+          bodyStyles:{halign:'center'},
+          theme:"grid"
+        });
+        doc.save("report.pdf");
+      }
+    }
+  </script>
+</body>
+</html>
