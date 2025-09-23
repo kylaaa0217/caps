@@ -7,23 +7,70 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="stylesheet" href="css/style.css" />
   <style>
-    body {font-family: Arial, sans-serif;margin:0;padding:0;background:#f8f9fa;}
-    header.navbar {display:flex;justify-content:space-between;align-items:center;padding:1rem;background:#007bff;color:white;}
-    header.navbar a {color:white;text-decoration:none;}
-    main.container {padding:1rem;}
+    body {font-family: Arial, sans-serif;margin:0;padding:0;background:#f8f9fa;display:flex;}
+    
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background: #007bff;
+      color: white;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      padding-top: 1rem;
+    }
+    .sidebar .brand {
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .sidebar img {
+      height: 40px;
+      margin-bottom: 0.5rem;
+    }
+    .sidebar button {
+      background: none;
+      border: none;
+      color: white;
+      text-align: left;
+      padding: 12px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .sidebar button:hover,
+    .sidebar button.active {
+      background: #0056b3;
+    }
+    .sidebar a {
+      text-decoration: none;
+      color: white;
+      display: block;
+      padding: 12px 20px;
+      margin-top: auto;
+      background: #dc3545;
+      text-align: center;
+      border-radius: 4px;
+    }
+    .sidebar a:hover { background: #a71d2a; }
+
+    /* Main content */
+    .main-content {
+      margin-left: 220px;
+      padding: 1rem;
+      flex: 1;
+    }
     footer.footer {text-align:center;padding:1rem;background:#f1f1f1;margin-top:1rem;}
-    .tabs {display:flex;margin-bottom:1rem;gap:5px;}
-    .tabs button {flex:1;padding:10px;background:#0056b3;color:white;border:none;cursor:pointer;border-radius:5px;}
-    .tabs button.active {background:#004494;}
+
+    /* Hide/show tabs */
     .tab-content {display:none;}
     .tab-content.active {display:block;}
-    .profile-card { display:flex;align-items:center;gap:1rem;border:1px solid #ddd;padding:1rem;border-radius:8px;margin-bottom:1rem;background:#fafafa; }
-    .profile-card img { width:60px;height:60px;border-radius:50%;background:#ccc; }
-    .account-form, .inventory-form { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;padding:15px;border:1px solid #eee;border-radius:8px;background-color:#f9f9f9; }
-    .account-form label, .inventory-form label { grid-column:span 2;font-weight:bold;margin-top:5px; }
-    .account-form input, .account-form select, .inventory-form input { grid-column:span 2;padding:8px;border:1px solid #ccc;border-radius:4px; }
-    .account-form button, .inventory-form button { grid-column:span 2;padding:10px;background:#007bff;color:white;border:none;border-radius:5px;cursor:pointer; }
-    .account-form button:hover, .inventory-form button:hover { background:#0056b3; }
+
+    /* Table and UI (kept from your original) */
     table { width:100%; border-collapse:collapse; margin-top:1rem;}
     th, td { padding:0.75rem; border:1px solid #ddd; text-align:left;}
     th { background:#007bff;color:white; }
@@ -35,7 +82,16 @@
     .notif-item { margin-top:5px;padding:8px;border-radius:4px; }
     .notif-item.available { background:#d4edda; color:#155724; border:1px solid #c3e6cb; }
 
-    /* Dropdown styles */
+    /* Forms */
+    .profile-card { display:flex;align-items:center;gap:1rem;border:1px solid #ddd;padding:1rem;border-radius:8px;margin-bottom:1rem;background:#fafafa; }
+    .profile-card img { width:60px;height:60px;border-radius:50%;background:#ccc; }
+    .account-form, .inventory-form { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;padding:15px;border:1px solid #eee;border-radius:8px;background-color:#f9f9f9; }
+    .account-form label, .inventory-form label { grid-column:span 2;font-weight:bold;margin-top:5px; }
+    .account-form input, .account-form select, .inventory-form input { grid-column:span 2;padding:8px;border:1px solid #ccc;border-radius:4px; }
+    .account-form button, .inventory-form button { grid-column:span 2;padding:10px;background:#007bff;color:white;border:none;border-radius:5px;cursor:pointer; }
+    .account-form button:hover, .inventory-form button:hover { background:#0056b3; }
+
+    /* Dropdown */
     .dropdown { position:relative; display:inline-block; }
     .dropdown-content { display:none; position:absolute; background:#fff; min-width:160px; border:1px solid #ccc; box-shadow:0px 8px 16px rgba(0,0,0,0.2); z-index:1; }
     .dropdown-content button { width:100%; padding:10px; border:none; text-align:left; background:#fff; cursor:pointer; }
@@ -45,19 +101,21 @@
   </style>
 </head>
 <body>
-  <header class="navbar">
-    <a class="brand" href="mho_dashboard.html"><img src="assets/logo.png" alt="Logo" style="height:40px;"> MHO</a>
-    <nav><a href="login.html" class="btn danger">Logout</a></nav>
-  </header>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="assets/logo.png" alt="Logo"><br>MHO
+    </div>
+    <button class="tab-btn active" data-tab="reports">Reports</button>
+    <button class="tab-btn" data-tab="accounts">Accounts</button>
+    <button class="tab-btn" data-tab="inventory">Inventory</button>
+    <button class="tab-btn" data-tab="schedule">Schedule</button>
+    <button class="tab-btn" data-tab="needs">Medical Needs</button>
+    <a href="login.html">Logout</a>
+  </aside>
 
-  <main class="container">
-    <nav class="tabs">
-      <button class="tab-btn active" data-tab="reports">Reports</button>
-      <button class="tab-btn" data-tab="accounts">Accounts</button>
-      <button class="tab-btn" data-tab="inventory">Inventory</button>
-      <button class="tab-btn" data-tab="schedule">Schedule</button>
-    </nav>
-
+  <!-- Main Content -->
+  <div class="main-content">
     <!-- Reports -->
     <section id="reports" class="tab-content active">
       <h2>Reports</h2>
@@ -76,7 +134,7 @@
         <table id="mhoTable">
           <thead>
             <tr>
-              <th>Name</th><th>Age</th><th>DOB</th><th>Mother</th>
+              <th>Name</th><th>Age</th><th>Date of Birth</th><th>Mother</th>
               <th>BCG</th><th>HEPA B</th><th>PENTA 1</th><th>PENTA 2</th><th>PENTA 3</th>
               <th>OPV1</th><th>OPV2</th><th>OPV3</th><th>IPV1</th><th>IPV2</th>
               <th>PCV1</th><th>PCV2</th><th>PCV3</th><th>MCV1</th><th>MCV2</th>
@@ -87,7 +145,6 @@
         <p id="mhoEmpty" style="display:none;">No records yet.</p>
       </div>
 
-      <!-- Dropdown for download -->
       <div class="dropdown" style="margin-top:10px;">
         <button class="dropdown-btn">Download Data ▼</button>
         <div class="dropdown-content">
@@ -136,10 +193,25 @@
       <input type="month" id="filterMonth" onchange="renderSchedule()">
       <div id="scheduleList" class="notification" style="margin-top:10px;"></div>
     </section>
-  </main>
 
-  <footer class="footer"><small>&copy; <span id="y"></span> HealthPro</small></footer>
+    <!-- Medical Needs -->
+    <section id="needs" class="tab-content">
+      <h2>Children Medical Needs</h2>
+      <div style="overflow-x:auto;">
+        <table id="needsTable">
+          <thead>
+            <tr><th>Name</th><th>Age</th><th>Mother</th><th>Needs</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p id="needsEmpty" style="display:none;">All children are up-to-date.</p>
+      </div>
+    </section>
 
+    <footer class="footer"><small>&copy; <span id="y"></span> HealthPro</small></footer>
+  </div>
+
+  <!-- Scripts -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
@@ -158,9 +230,18 @@
     const currentYear=new Date().getFullYear();
     for(let y=2019;y<=currentYear;y++){let o=document.createElement('option');o.value=y;o.textContent=y;yearSelect.appendChild(o);}
 
-    // Tabs
+    // Sidebar Tabs
     document.querySelectorAll('.tab-btn').forEach(btn=>{
-      btn.onclick=()=>{document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(tab=>tab.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.tab).classList.add('active');if(btn.dataset.tab==='accounts')renderAccountsTable();if(btn.dataset.tab==='inventory')renderInventory();if(btn.dataset.tab==='schedule')renderSchedule();}
+      btn.onclick=()=>{
+        document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(tab=>tab.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        if(btn.dataset.tab==='accounts')renderAccountsTable();
+        if(btn.dataset.tab==='inventory')renderInventory();
+        if(btn.dataset.tab==='schedule')renderSchedule();
+        if(btn.dataset.tab==='needs')renderNeedsTable();
+      }
     });
 
     // Accounts
@@ -172,17 +253,13 @@
     function deleteAccount(i){bhwBnsProfiles.splice(i,1);saveProfiles();renderAccountsTable();}
     document.getElementById('searchAccount').oninput=e=>{renderAccountsTable();}
 
-    // Inventory - fixed order and no delete button
+    // Inventory
     let vaccineInventory=JSON.parse(localStorage.getItem("vaccineInventory")||"[]");
-
     const defaultVaccines=["BCG","HEPA B","PENTA 1","PENTA 2","PENTA 3","OPV1","OPV2","OPV3","IPV1","IPV2","PCV1","PCV2","PCV3","MCV1","MCV2"];
-
-    // Always enforce default order
     vaccineInventory = defaultVaccines.map(v=>{
       let found=vaccineInventory.find(x=>x.name===v);
       return found?found:{name:v,quantity:0,expiry:""};
     });
-
     function saveInventory(){localStorage.setItem("vaccineInventory",JSON.stringify(vaccineInventory));}
     function renderInventory(){
       const tbody=document.querySelector('#inventoryTable tbody');
@@ -210,7 +287,51 @@
     // Schedule stub
     function renderSchedule(){document.getElementById('scheduleList').innerHTML="Coming soon...";}
 
-    // Download function with PDF table
+    // Medical Needs
+    function renderNeedsTable() {
+      const tbody = document.querySelector('#needsTable tbody');
+      tbody.innerHTML = "";
+
+      const rows = document.querySelectorAll("#mhoTable tbody tr");
+      if (rows.length === 0) {
+        document.getElementById("needsEmpty").style.display = "block";
+        return;
+      } else {
+        document.getElementById("needsEmpty").style.display = "none";
+      }
+
+      rows.forEach(tr => {
+        let tds = tr.querySelectorAll("td");
+        let name = tds[0].innerText;
+        let age = tds[1].innerText;
+        let mother = tds[3].innerText;
+
+        let missing = [];
+        defaultVaccines.forEach((v, i) => {
+          let colIndex = 4 + i; 
+          let status = tds[colIndex]?.innerText.trim();
+
+          if (!status || status.toLowerCase() !== "✔") {
+            let stock = vaccineInventory.find(x => x.name === v);
+            if (stock && stock.quantity === 0) {
+              missing.push(`${v} (OUT OF STOCK)`);
+            } else {
+              missing.push(v);
+            }
+          }
+        });
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${name}</td>
+            <td>${age}</td>
+            <td>${mother}</td>
+            <td>${missing.length ? missing.join(", ") : "Complete"}</td>
+          </tr>`;
+      });
+    }
+
+    // Download function
     function downloadData(type){
       let rows=[["Name","Age","DOB","Mother","BCG","HEPA B","PENTA1","PENTA2","PENTA3","OPV1","OPV2","OPV3","IPV1","IPV2","PCV1","PCV2","PCV3","MCV1","MCV2"]];
       document.querySelectorAll("#mhoTable tbody tr").forEach(tr=>{
@@ -222,44 +343,23 @@
       if(type==="csv"){
         let csv=rows.map(r=>r.join(",")).join("\n");
         let blob=new Blob([csv],{type:"text/csv"});
-        let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="report.csv";a.click();
+        let a=document.createElement("a");
+        a.href=URL.createObjectURL(blob);
+        a.download="records.csv";
+        a.click();
       }
       if(type==="excel"){
-        let ws=XLSX.utils.aoa_to_sheet(rows);
         let wb=XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb,ws,"Report");
-        XLSX.writeFile(wb,"report.xlsx");
+        let ws=XLSX.utils.aoa_to_sheet(rows);
+        XLSX.utils.book_append_sheet(wb,ws,"Records");
+        XLSX.writeFile(wb,"records.xlsx");
       }
       if(type==="pdf"){
-        const {jsPDF}=window.jspdf;
-        let doc=new jsPDF({orientation:"landscape"});
-        let pageWidth = doc.internal.pageSize.getWidth();
-
-        // Header info
-        let barangay=document.getElementById("barangaySelect").value;
-        let year=document.getElementById("yearSelect").value;
-        doc.setFontSize(12);
-        doc.text(`BARANGAY: ${barangay==="all"?"All":barangay}`,40,30);
-    
-
-        // Title centered
-        doc.setFontSize(14);
-        doc.setFont("helvetica","bold");
-        doc.text(`MASTERLIST OF CHILDREN ${year!=="all"?year:""}`,pageWidth/2,55,{align:"center"});
-        // Extract headers & body
-        let headers=[rows[0]];
-        let body=rows.slice(1);
-
-        doc.autoTable({
-          startY:60,
-          head:headers,
-          body:body,
-          styles:{fontSize:8,cellPadding:3,lineColor:[0,0,0],lineWidth:0.2},
-          headStyles:{fillColor:false,textColor:0,halign:'center'},
-          bodyStyles:{halign:'center'},
-          theme:"grid"
-        });
-        doc.save("report.pdf");
+        const { jsPDF } = window.jspdf;
+        let doc=new jsPDF();
+        doc.text("Children Records",14,16);
+        doc.autoTable({ head:[rows[0]], body:rows.slice(1) });
+        doc.save("records.pdf");
       }
     }
   </script>
